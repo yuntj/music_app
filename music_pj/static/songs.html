@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>音乐推荐系统 - 探索歌曲 + 我的推荐库</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(145deg, #f6f9fc 0%, #eef2f5 100%);
+            min-height: 100vh;
+            padding: 30px 20px;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        /* 头部 */
+        .header {
+            background: linear-gradient(135deg, #1e2a5e, #3b5ba7);
+            border-radius: 2rem;
+            padding: 1.5rem 2rem;
+            margin-bottom: 2rem;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .stats-badge {
+            background: rgba(255,255,255,0.2);
+            padding: 8px 18px;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        /* Tab 切换 */
+        .tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .tab-btn {
+            background: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 60px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .tab-btn.active {
+            background: #1e2a5e;
+            color: white;
+        }
+
+        /* 搜索栏 */
+        .search-bar {
+            background: white;
+            border-radius: 1.5rem;
+            padding: 1rem 1.5rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .search-input-wrapper {
+            flex: 2;
+            display: flex;
+            align-items: center;
+            background: #f0f2f5;
+            border-radius: 60px;
+            padding: 0 1rem;
+        }
+
+        .search-input-wrapper i {
+            color: #8ba0bc;
+        }
+
+        .search-input-wrapper input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            padding: 12px 12px;
+            font-size: 1rem;
+            outline: none;
+        }
+
+        .search-btn {
+            background: #1e2a5e;
+            color: white;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 60px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        /* 筛选面板 */
+        .filter-panel {
+            background: white;
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+        }
+
+        .filter-title {
+            font-weight: 700;
+            color: #1e2a5e;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1.1rem;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem;
+            margin-bottom: 1.2rem;
+        }
+
+        .filter-category {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .filter-category label {
+            font-weight: 600;
+            color: #5a6e8a;
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 0.85rem;
+        }
+
+        .filter-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .filter-chip {
+            background: #f0f2f5;
+            padding: 6px 14px;
+            border-radius: 30px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .filter-chip.active {
+            background: #1e2a5e;
+            color: white;
+        }
+
+        .year-range {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .year-range input {
+            padding: 8px 12px;
+            border-radius: 30px;
+            border: 1px solid #cddfe7;
+            width: 110px;
+        }
+
+        /* 排序栏 */
+        .sort-bar {
+            background: white;
+            border-radius: 1rem;
+            padding: 1rem 1.5rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .sort-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .sort-btn {
+            background: #f0f2f5;
+            border: none;
+            padding: 8px 18px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+
+        .sort-btn.active {
+            background: #1e2a5e;
+            color: white;
+        }
+
+        .clear-btn {
+            background: #e76f51;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 30px;
+            cursor: pointer;
+        }
+
+        /* 两栏布局 */
+        .two-columns {
+            display: flex;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .songs-panel {
+            flex: 2;
+            min-width: 300px;
+        }
+
+        .recommend-panel {
+            flex: 1.2;
+            min-width: 320px;
+        }
+
+        .panel-card {
+            background: white;
+            border-radius: 1.5rem;
+            padding: 1.2rem;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+            margin-bottom: 1.5rem;
+        }
+
+        .panel-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #1e2a5e;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #eef2f8;
+        }
+
+        .songs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1rem;
+        }
+
+        .song-card {
+            background: #fafcfd;
+            border-radius: 1rem;
+            padding: 1rem;
+            border: 1px solid #eef2f8;
+            transition: all 0.2s;
+        }
+
+        .song-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .song-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #1e2a5e;
+            margin-bottom: 4px;
+        }
+
+        .song-artist {
+            color: #f4a261;
+            font-size: 0.8rem;
+            margin-bottom: 8px;
+        }
+
+        .song-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 8px;
+            font-size: 0.7rem;
+        }
+
+        .badge {
+            background: #eef2fa;
+            padding: 3px 8px;
+            border-radius: 20px;
+            font-size: 0.85rem; 
+            color: #5a6e8a;
+        }
+
+        .add-btn {
+            background: #1e2a5e;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 0.7rem;
+            margin-top: 8px;
+            width: 100%;
+        }
+
+        .add-btn:hover {
+            background: #3b5ba7;
+        }
+
+        .remove-btn {
+            background: #e76f51;
+            color: white;
+            border: none;
+            padding: 4px 10px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 0.7rem;
+        }
+
+        .recommend-item {
+            background: #fafcfd;
+            border-radius: 1rem;
+            padding: 0.8rem;
+            margin-bottom: 0.8rem;
+            border: 1px solid #eef2f8;
+        }
+
+        .recommend-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 2rem;
+            color: #8ba0bc;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .page-btn {
+            background: white;
+            border: 1px solid #cddfe7;
+            padding: 6px 12px;
+            border-radius: 30px;
+            cursor: pointer;
+        }
+
+        .page-btn.active {
+            background: #1e2a5e;
+            color: white;
+        }
+
+        .result-info {
+            text-align: center;
+            margin: 1rem 0;
+            font-size: 0.85rem;
+            color: #5a6e8a;
+        }
+
+        footer {
+            margin-top: 2rem;
+            text-align: center;
+            font-size: 0.8rem;
+            color: #7c8ea0;
+        }
+
+       /* 卡片样式 */
+        .card {
+            background: white;
+            border-radius: 1.2rem;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #1e2a5e;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 2px solid #eef2f8;
+            padding-bottom: 0.5rem;
+        }
+        /* 表单 */
+        select, input {
+            width: 100%;
+            padding: 12px 16px;
+            border-radius: 40px;
+            border: 1px solid #cddfe7;
+            background: white;
+            font-size: 0.95rem;
+            outline: none;
+            transition: 0.2s;
+        }
+        select:focus, input:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 2px rgba(59,130,246,0.2);
+        }
+        /* 用户信息展示 */
+        .user-card {
+            background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+            border-radius: 1rem;
+            padding: 1rem;
+            margin-top: 0.5rem;
+        }
+
+        @media (max-width: 900px) {
+            .two-columns { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1><i class="fas fa-music"></i> 音乐推荐系统</h1>
+        <div class="stats-badge" id="statsInfo">
+            <span><i class="fas fa-database"></i> 加载中...</span>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card">
+            <div class="card-title"><i class="fas fa-user-circle"></i> 用户画像</div>
+            <select id="userSelect" style="width:100%;">
+                <option value="">-- 选择用户查看画像 --</option>
+            </select>
+            <div id="userProfileDisplay" class="user-card" style="margin-top: 15px;">
+                <div style="color:#94a3b8;text-align:center;">选择用户后显示画像信息</div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- 搜索栏 -->
+    <div class="search-bar">
+        <div class="search-input-wrapper">
+            <i class="fas fa-search"></i>
+            <input type="text" id="searchInput" placeholder="搜索歌名或歌手..." autocomplete="off">
+        </div>
+        <button id="searchBtn" class="search-btn"><i class="fas fa-search"></i> 搜索</button>
+    </div>
+
+    <!-- 筛选面板 -->
+    <div class="filter-panel">
+        <div class="filter-title"><i class="fas fa-filter"></i> 多项筛选</div>
+        <div class="filter-group">
+            <div class="filter-category">
+                <label><i class="fas fa-globe"></i> 地区</label>
+                <div class="filter-options" id="regionFilters"></div>
+            </div>
+            <div class="filter-category">
+                <label><i class="fas fa-guitar"></i> 风格</label>
+                <div class="filter-options" id="genreFilters"></div>
+            </div>
+        </div>
+        <div style="display: flex; gap: 15px; flex-wrap: wrap; align-items: center;">
+            <div class="year-range">
+                <input type="number" id="yearFrom" placeholder="起始年份">
+                <span>—</span>
+                <input type="number" id="yearTo" placeholder="结束年份">
+                <button id="applyYearBtn" class="sort-btn" style="background:#1e2a5e;color:white;">应用年份</button>
+            </div>
+            <button id="clearAllBtn" class="clear-btn"><i class="fas fa-eraser"></i> 清除筛选</button>
+        </div>
+    </div>
+
+    <!-- 排序栏 -->
+    <div class="sort-bar">
+        <div class="sort-buttons">
+            <span>排序：</span>
+            <button data-sort="default" class="sort-btn active">默认</button>
+            <button data-sort="name" class="sort-btn"><i class="fas fa-font"></i> 歌名</button>
+            <button data-sort="artist" class="sort-btn"><i class="fas fa-user"></i> 歌手</button>
+            <button data-sort="year" class="sort-btn"><i class="fas fa-calendar"></i> 年份</button>
+        </div>
+        <button id="resetBtn" class="sort-btn"><i class="fas fa-sync-alt"></i> 刷新</button>
+    </div>
+
+    <!-- 两栏布局：歌曲库 + 推荐音乐库 -->
+    <div class="two-columns">
+        <!-- 左侧：歌曲库 -->
+        <div class="songs-panel">
+            <div class="panel-card">
+                <div class="panel-title"><i class="fas fa-headphones"></i> 歌曲库（点击➕加入推荐）</div>
+                <div id="songsGrid" class="songs-grid"></div>
+                <div class="result-info" id="resultInfo"></div>
+                <div class="pagination" id="pagination"></div>
+            </div>
+        </div>
+
+        <!-- 右侧：我的推荐音乐库 -->
+        <div class="recommend-panel">
+            <div class="panel-card">
+                <div class="panel-title"><i class="fas fa-heart" style="color:#e76f51;"></i> 我的推荐音乐库</div>
+                <div id="recommendList"></div>
+            </div>
+        </div>
+    </div>
+    <footer>🎵 支持搜索/筛选歌曲，点击「➕ 加入推荐库」即可添加到右侧推荐库中，随时管理你的专属歌单</footer>
+</div>
+
+<script>
+    // 当前状态
+    let currentState = {
+        keyword: '',
+        regions: [],
+        genres: [],
+        yearMin: null,
+        yearMax: null,
+        sortBy: 'default',
+        sortOrder: 'asc',
+        currentPage: 1,
+        pageSize: 12,
+        totalPages: 0,
+        totalResults: 0
+    };
+    
+    let allRegions = [];
+    let allGenres = [];
+    let allUsers = [];
+
+    // 获取元素
+    const searchInput = document.getElementById('searchInput');
+    const searchBtn = document.getElementById('searchBtn');
+    const regionFiltersDiv = document.getElementById('regionFilters');
+    const genreFiltersDiv = document.getElementById('genreFilters');
+    const yearFrom = document.getElementById('yearFrom');
+    const yearTo = document.getElementById('yearTo');
+    const applyYearBtn = document.getElementById('applyYearBtn');
+    const clearAllBtn = document.getElementById('clearAllBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const sortBtns = document.querySelectorAll('[data-sort]');
+    const songsGrid = document.getElementById('songsGrid');
+    const resultInfo = document.getElementById('resultInfo');
+    const paginationDiv = document.getElementById('pagination');
+    const recommendListDiv = document.getElementById('recommendList');
+    const statsInfo = document.getElementById('statsInfo');
+
+    const selectUsers = document.getElementById('userSelect');
+    const displayDiv = document.getElementById('userProfileDisplay');
+    
+    
+    
+
+    // 加载用户列表
+    async function loadUsers() {
+        try {
+            const res = await fetch('/api/users');
+            const data = await res.json();
+            if (data.success) {
+                
+                allUsers = data.data;
+                selectUsers.innerHTML = '<option value="">-- 选择用户查看画像 --</option>';
+                allUsers.forEach(user => {
+                    const option = document.createElement('option');
+                    option.value = user.username;
+                    option.textContent = `${user.username} (${user.age}岁, 喜欢${user.favorite_singer})`;
+                    selectUsers.appendChild(option);
+                });
+            }
+        } catch(e) {
+            console.error('加载用户失败:', e);
+        }
+    }
+
+    // 显示用户画像
+    document.getElementById('userSelect').onchange = async function() {
+        const username = this.value;
+        
+        
+        if (!username) {
+            displayDiv.innerHTML = '<div style="color:#94a3b8; text-align:center;">选择用户后显示画像信息</div>';
+            return;
+        }
+        
+        try {
+            const res = await fetch(`/api/user/${encodeURIComponent(username)}`);
+            const data = await res.json();
+            if (data.success && data.user) {
+                const u = data.user;
+                displayDiv.innerHTML = `
+                    <div style="font-weight:700; margin-bottom:10px;">👤 ${escapeHtml(u.username)}</div>
+                    <div>
+                        <span class="badge">🎂 ${u.age}岁</span>
+                        <span class="badge">👤 ${u.gender}</span>
+                        <span class="badge">🎤 ${escapeHtml(u.favorite_singer)}</span>
+                        <span class="badge">🎵 ${u.music_rhythm}</span>
+                        <span class="badge">🌍 ${u.region}</span>
+                        <span class="badge">⏰ ${u.time_slot}</span>
+                        <span class="badge">😊 ${u.mood}</span>
+                        <span class="badge">🏃 ${u.status}</span>
+                    </div>
+                `;
+            } else {
+                displayDiv.innerHTML = '<div style="color:#ef4444;">用户不存在</div>';
+            }
+        } catch(e) {
+            displayDiv.innerHTML = '<div style="color:#ef4444;">加载失败</div>';
+        }
+    };
+
+    // 加载筛选选项
+    async function loadOptions() {
+        try {
+            const response = await fetch('/api/options');
+            const result = await response.json();
+            if (result.success) {
+                allRegions = result.regions;
+                allGenres = result.genres;
+                renderFilterChips();
+            }
+        } catch (error) {
+            console.error('加载选项失败:', error);
+        }
+    }
+    
+    function renderFilterChips() {
+        regionFiltersDiv.innerHTML = allRegions.map(region => {
+            const isActive = currentState.regions.includes(region);
+            const emoji = { '大陆': '🇨🇳', '港澳台': '🇭🇰', '日本': '🇯🇵', '英美': '🇬🇧' }[region] || '🌍';
+            return `<span data-region="${region}" class="filter-chip ${isActive ? 'active' : ''}">${emoji} ${region}</span>`;
+        }).join('');
+        
+        genreFiltersDiv.innerHTML = allGenres.map(genre => {
+            const isActive = currentState.genres.includes(genre);
+            const emoji = { '流行': '🎤', '摇滚': '🎸', '电子': '🎧', '民谣': '🪕', '古风': '🍃', '动漫': '📺', '说唱': '🎙️' }[genre] || '🎵';
+            return `<span data-genre="${genre}" class="filter-chip ${isActive ? 'active' : ''}">${emoji} ${genre}</span>`;
+        }).join('');
+        
+        document.querySelectorAll('[data-region]').forEach(chip => {
+            chip.addEventListener('click', () => toggleRegion(chip.dataset.region));
+        });
+        document.querySelectorAll('[data-genre]').forEach(chip => {
+            chip.addEventListener('click', () => toggleGenre(chip.dataset.genre));
+        });
+    }
+    
+    function toggleRegion(region) {
+        const index = currentState.regions.indexOf(region);
+        if (index === -1) currentState.regions.push(region);
+        else currentState.regions.splice(index, 1);
+        currentState.currentPage = 1;
+        loadSongs();
+        renderFilterChips();
+    }
+    
+    function toggleGenre(genre) {
+        const index = currentState.genres.indexOf(genre);
+        if (index === -1) currentState.genres.push(genre);
+        else currentState.genres.splice(index, 1);
+        currentState.currentPage = 1;
+        loadSongs();
+        renderFilterChips();
+    }
+
+    // 加载歌曲列表
+    async function loadSongs() {
+        songsGrid.innerHTML = '<div style="text-align:center;padding:2rem;"><i class="fas fa-spinner fa-pulse"></i> 加载中...</div>';
+        
+        try {
+            const params = new URLSearchParams();
+            if (currentState.keyword) params.append('keyword', currentState.keyword);
+            currentState.regions.forEach(r => params.append('region', r));
+            currentState.genres.forEach(g => params.append('genre', g));
+            if (currentState.yearMin) params.append('year_min', currentState.yearMin);
+            if (currentState.yearMax) params.append('year_max', currentState.yearMax);
+            if (currentState.sortBy !== 'default') {
+                params.append('sort_by', currentState.sortBy);
+                params.append('sort_order', currentState.sortOrder);
+            }
+            params.append('page', currentState.currentPage);
+            params.append('page_size', currentState.pageSize);
+            
+            const response = await fetch(`/api/songs?${params.toString()}`);
+            const result = await response.json();
+            
+            if (result.success) {
+                currentState.totalResults = result.total;
+                currentState.totalPages = result.total_pages;
+                renderSongs(result.data);
+                updateResultInfo();
+                renderPagination();
+            }
+        } catch (error) {
+            songsGrid.innerHTML = '<div style="text-align:center;padding:2rem;color:#e76f51;">加载失败</div>';
+        }
+    }
+    
+    function renderSongs(songs) {
+        if (songs.length === 0) {
+            songsGrid.innerHTML = '<div class="empty-state"><i class="fas fa-search"></i> 没有找到符合条件的歌曲</div>';
+            return;
+        }
+        
+        songsGrid.innerHTML = songs.map(song => `
+            <div class="song-card">
+                <div class="song-title">${escapeHtml(song.name)}</div>
+                <div class="song-artist"><i class="fas fa-microphone-alt"></i> ${escapeHtml(song.artist)}</div>
+                <div class="song-meta">
+                    <span class="badge">📅 ${song.year}</span>
+                    <span class="badge">🌍 ${song.region}</span>
+                    <span class="badge">🎵 ${song.genre}</span>
+                </div>
+                <button class="add-btn" onclick="addToRecommend(${song.id}, '${escapeHtml(song.name)}')">
+                    <i class="fas fa-plus"></i> 加入推荐库
+                </button>
+            </div>
+        `).join('');
+    }
+    
+    function renderPagination() {
+        if (currentState.totalPages <= 1) {
+            paginationDiv.innerHTML = '';
+            return;
+        }
+        
+        let html = '';
+        for (let i = 1; i <= Math.min(currentState.totalPages, 8); i++) {
+            html += `<button class="page-btn ${i === currentState.currentPage ? 'active' : ''}" onclick="changePage(${i})">${i}</button>`;
+        }
+        paginationDiv.innerHTML = html;
+    }
+    
+    function changePage(page) {
+        if (page < 1 || page > currentState.totalPages) return;
+        currentState.currentPage = page;
+        loadSongs();
+        window.scrollTo({ top: 400, behavior: 'smooth' });
+    }
+    
+    function updateResultInfo() {
+        resultInfo.innerHTML = `共 ${currentState.totalResults} 首歌曲`;
+    }
+    
+    // 添加到推荐库
+    async function addToRecommend(songId, songName) {
+        try {
+            const response = await fetch('/api/recommend', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ song_id: songId, note: '' })
+            });
+            const result = await response.json();
+            if (result.success) {
+                showToast(result.message, 'success');
+                loadRecommendLibrary();
+                loadStats();
+            } else {
+                showToast(result.message, 'error');
+            }
+        } catch (error) {
+            showToast('添加失败', 'error');
+        }
+    }
+    
+    // 从推荐库移除
+    async function removeFromRecommend(recId, songName) {
+        //if (!confirm(`确定从推荐库移除《${songName}》吗？`)) return;
+        try {
+            const response = await fetch(`/api/recommend/${recId}`, { method: 'DELETE' });
+            const result = await response.json();
+            if (result.success) {
+                showToast(result.message, 'success');
+                loadRecommendLibrary();
+                loadStats();
+            }
+        } catch (error) {
+            showToast('移除失败', 'error');
+        }
+    }
+    
+    // 加载推荐库
+    async function loadRecommendLibrary() {
+        try {
+            const response = await fetch('/api/recommend');
+            const result = await response.json();
+            if (result.success && result.data.length > 0) {
+                recommendListDiv.innerHTML = result.data.map(song => `
+                    <div class="recommend-item">
+                        <div class="recommend-header">
+                            <div>
+                                <div class="song-title">${escapeHtml(song.name)}</div>
+                                <div class="song-artist">${escapeHtml(song.artist)}</div>
+                                <div class="song-meta">
+                                    <span class="badge">📅 ${song.year}</span>
+                                    <span class="badge">🌍 ${song.region}</span>
+                                    <span class="badge">🎵 ${song.genre}</span>
+                                </div>
+                                ${song.added_at ? `<div style="font-size:0.6rem; color:#8ba0bc; margin-top:4px;">添加于 ${song.added_at}</div>` : ''}
+                            </div>
+                            <button class="remove-btn" onclick="removeFromRecommend(${song.id}, '${escapeHtml(song.name)}')">
+                                <i class="fas fa-trash"></i> 移除
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+            } else {
+                recommendListDiv.innerHTML = '<div class="empty-state"><i class="fas fa-heart-broken"></i> 暂无推荐歌曲，点击左侧➕添加</div>';
+            }
+        } catch (error) {
+            recommendListDiv.innerHTML = '<div class="empty-state">加载失败</div>';
+        }
+    }
+    
+    // 加载统计
+    async function loadStats() {
+        try {
+            const response = await fetch('/api/stats');
+            const result = await response.json();
+            if (result.success) {
+                statsInfo.innerHTML = `
+                    <span><i class="fas fa-music"></i> 歌曲库: ${result.total_songs}</span>
+                    <span><i class="fas fa-heart"></i> 推荐库: ${result.total_recommend}</span>
+                `;
+            }
+        } catch(e) {}
+    }
+    
+    function showToast(msg, type) {
+        const toast = document.createElement('div');
+        toast.style.cssText = `
+            position: fixed; bottom: 20px; right: 20px; background: ${type === 'success' ? '#2e7d32' : '#c7362b'};
+            color: white; padding: 12px 24px; border-radius: 40px; z-index: 1000; box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            animation: fadeInOut 2s ease;
+        `;
+        toast.innerHTML = msg;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 2000);
+    }
+    
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]));
+    }
+    
+    // 搜索
+    function doSearch() {
+        currentState.keyword = searchInput.value.trim();
+        currentState.currentPage = 1;
+        loadSongs();
+    }
+    
+    searchBtn.addEventListener('click', doSearch);
+    searchInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') doSearch(); });
+    
+    applyYearBtn.addEventListener('click', () => {
+        currentState.yearMin = yearFrom.value ? parseInt(yearFrom.value) : null;
+        currentState.yearMax = yearTo.value ? parseInt(yearTo.value) : null;
+        currentState.currentPage = 1;
+        loadSongs();
+    });
+    
+    clearAllBtn.addEventListener('click', () => {
+        currentState = {
+            keyword: '', regions: [], genres: [], yearMin: null, yearMax: null,
+            sortBy: 'default', sortOrder: 'asc', currentPage: 1, pageSize: 12,
+            totalPages: 0, totalResults: 0
+        };
+        searchInput.value = '';
+        yearFrom.value = '';
+        yearTo.value = '';
+        sortBtns.forEach(btn => btn.classList.remove('active'));
+        document.querySelector('[data-sort="default"]').classList.add('active');
+        loadSongs();
+        renderFilterChips();
+    });
+    
+    resetBtn.addEventListener('click', () => loadSongs());
+    
+    sortBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            sortBtns.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            const sortValue = btn.dataset.sort;
+            if (sortValue === currentState.sortBy && sortValue !== 'default') {
+                currentState.sortOrder = currentState.sortOrder === 'asc' ? 'desc' : 'asc';
+            } else {
+                currentState.sortBy = sortValue;
+                currentState.sortOrder = 'asc';
+            }
+            currentState.currentPage = 1;
+            loadSongs();
+        });
+    });
+    
+    // 初始化
+    loadUsers();
+    loadOptions();
+    loadSongs();
+    loadRecommendLibrary();
+    loadStats();
+</script>
+</body>
+</html>

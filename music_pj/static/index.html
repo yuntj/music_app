@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>音乐推荐系统 - 用户画像中心</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(145deg, #f6f9fc 0%, #eef2f5 100%);
+            min-height: 100vh;
+            padding: 30px 20px;
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(2px);
+            border-radius: 2rem;
+            box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.1);
+            padding: 2rem;
+            transition: all 0.2s ease;
+            border: 1px solid rgba(255,255,255,0.5);
+        }
+
+        h1 {
+            font-size: 2rem;
+            background: linear-gradient(135deg, #1e2a5e, #3b5ba7);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        h1 i {
+            background: none;
+            color: #3b5ba7;
+            font-size: 2rem;
+        }
+
+        .sub {
+            color: #5a6e8a;
+            border-left: 4px solid #f4a261;
+            padding-left: 15px;
+            margin-bottom: 2rem;
+            font-weight: 500;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.8rem;
+            margin-bottom: 2rem;
+        }
+
+        .field-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .field-group label {
+            font-weight: 700;
+            color: #1f3a5f;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1rem;
+        }
+
+        label i {
+            width: 1.6rem;
+            color: #f4a261;
+        }
+
+        select, input {
+            padding: 12px 14px;
+            border-radius: 60px;
+            border: 1px solid #cddfe7;
+            background: white;
+            font-size: 0.95rem;
+            transition: 0.2s;
+            cursor: pointer;
+            outline: none;
+        }
+
+        select:focus, input:focus {
+            border-color: #f4a261;
+            box-shadow: 0 0 0 3px rgba(244,162,97,0.2);
+        }
+
+        .visual-preview {
+            background: #fef9f0;
+            border-radius: 2rem;
+            padding: 1.2rem;
+            margin: 1rem 0 1.8rem 0;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.2rem;
+            justify-content: center;
+            align-items: center;
+            border: 1px solid #ffe2c4;
+            min-height: 110px;
+        }
+
+        .preview-item {
+            background: white;
+            border-radius: 60px;
+            padding: 8px 18px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #2c3e66;
+        }
+
+        .preview-item i {
+            font-size: 1.3rem;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+            margin-top: 0.5rem;
+        }
+
+        button {
+            border: none;
+            background: #1e2a5e;
+            color: white;
+            font-weight: 600;
+            padding: 12px 28px;
+            border-radius: 40px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+        }
+
+        button.btn-secondary {
+            background: #e9ecef;
+            color: #2c3e66;
+            border: 1px solid #cbd5e1;
+        }
+
+        button.btn-danger {
+            background: #e76f51;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.02);
+            box-shadow: 0 12px 18px -8px rgba(0,0,0,0.15);
+        }
+
+        .stats-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 1.5rem;
+        }
+
+        .user-table-wrapper {
+            overflow-x: auto;
+            border-radius: 1.5rem;
+            background: white;
+            padding: 0.2rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+
+        th {
+            background: #eef2fa;
+            padding: 14px 8px;
+            text-align: center;
+            font-weight: 700;
+            color: #1f3a5f;
+        }
+
+        td {
+            padding: 12px 6px;
+            text-align: center;
+            border-bottom: 1px solid #e2edf2;
+            vertical-align: middle;
+        }
+
+        .badge-icon {
+            background: #f0e7db;
+            border-radius: 40px;
+            padding: 4px 10px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.75rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #8ba0bc;
+        }
+
+        footer {
+            margin-top: 2rem;
+            text-align: center;
+            font-size: 0.8rem;
+            color: #7c8ea0;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .nav-btn {
+            background: #ffffffcc;
+            backdrop-filter: blur(4px);
+            border-radius: 60px;
+            padding: 8px 20px;
+            text-decoration: none;
+            font-weight: bold;
+            color: #1e2a5e;
+            border: 1px solid white;
+            cursor: pointer;
+        }
+
+        .active-tab {
+            background: #1e2a5e;
+            color: white;
+            border: none;
+        }
+
+        .delete-btn {
+            background: none;
+            border: none;
+            color: #e76f51;
+            cursor: pointer;
+            font-size: 1.1rem;
+            padding: 4px 8px;
+            box-shadow: none;
+        }
+
+        .delete-btn:hover {
+            transform: scale(1.1);
+            background: none;
+        }
+
+        @media (max-width: 700px) {
+            .card { padding: 1.5rem; }
+            th, td { font-size: 0.7rem; padding: 8px 4px; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="nav-links">
+        <button id="showBuilderBtn" class="nav-btn active-tab"><i class="fas fa-user-plus"></i> 用户画像构建</button>
+        <button id="showStatsBtn" class="nav-btn"><i class="fas fa-chart-pie"></i> 用户画像统计大厅</button>
+    </div>
+
+    <!-- 构建画像面板 -->
+    <div id="builderPanel" class="card">
+        <h1><i class="fas fa-headphones-alt"></i> 音乐推荐 · 用户画像工坊</h1>
+        <div class="sub">请选择您的偏好后提交</div>
+
+        <div class="form-grid">
+            <div class="field-group">
+                <label><i class="fas fa-user-circle"></i> 用户名</label>
+                <input type="text" id="username" placeholder="填写: 学号">
+            </div>
+            <div class="field-group">
+                <label><i class="fas fa-calendar-alt"></i> 年龄</label>
+                <select id="age">
+                    <option value="18以下">18以下</option>
+                    <option value="18-25">18-25岁</option>
+                    <option value="26-35">26-35岁</option>
+                    <option value="36-45">36-45岁</option>
+                    <option value="46以上">46岁以上</option>
+                </select>
+            </div>
+            <div class="field-group">
+                <label><i class="fas fa-venus-mars"></i> 性别</label>
+                <select id="gender">
+                    <option value="男">男 ♂</option>
+                    <option value="女">女 ♀</option>
+                </select>
+            </div>
+            <div class="field-group">
+                <label><i class="fas fa-microphone-alt"></i> 喜欢的歌手</label>
+                <select id="singer">
+                    <option value="陈奕迅">陈奕迅 🎤</option>
+                    <option value="周杰伦">周杰伦 🎹</option>
+                    <option value="林俊杰">林俊杰 🎵</option>
+                    <option value="五月天">五月天 🌟</option>
+                    <option value="Adele">Adele 🥀</option>
+                    <option value="Taylor Swift">Taylor Swift 🎸</option>
+                    <option value="米津玄师">米津玄师 🎆</option>
+                </select>
+            </div>
+            <div class="field-group">
+                <label><i class="fas fa-drum"></i> 音乐风格</label>
+                <select id="rhythm">
+                    <option value="动漫">动漫 📺</option>
+                    <option value="古风">古风 🍃</option>
+                    <option value="摇滚">摇滚 🎸</option>
+                    <option value="民谣">民谣 🪕</option>
+                    <option value="流行">流行 🎤</option>
+                    <option value="电子">电子 🎧</option>
+                    <option value="说唱">说唱 🎙️</option>
+                </select>
+            </div>
+            <div class="field-group">
+                <label><i class="fas fa-map-marker-alt"></i> 地区</label>
+                <select id="region">
+                    <option value="大陆">大陆</option>
+                    <option value="港澳台">港澳台</option>
+                    <option value="日本">日本</option>
+                    <option value="英美">英美</option>
+                </select>
+            </div>
+            <div class="field-group">
+                <label><i class="fas fa-clock"></i> 时间段</label>
+                <select id="timeSlot">
+                    <option value="清晨(5-8点)">清晨(5-8点) 🌅</option>
+                    <option value="上午(9-11点)">上午(9-11点) ☕</option>
+                    <option value="午后(12-14点)">午后(12-14点) 🍃</option>
+                    <option value="傍晚(17-19点)">傍晚(17-19点) 🌇</option>
+                    <option value="深夜(20-24点)">深夜(20-24点) 🌙</option>
+                    <option value="凌晨(0-4点)">凌晨(0-4点) 🌃</option>
+                </select>
+            </div>
+            <div class="field-group">
+                <label><i class="fas fa-smile"></i> 心情</label>
+                <select id="mood">
+                    <option value="快乐兴奋">快乐兴奋 😆</option>
+                    <option value="平静放松">平静放松 😌</option>
+                    <option value="悲伤怀旧">悲伤怀旧 😢</option>
+                    <option value="充满能量">充满能量 ⚡</option>
+                </select>
+            </div>
+            <div class="field-group">
+                <label><i class="fas fa-running"></i> 状态</label>
+                <select id="status">
+                    <option value="学习/工作">学习/工作 📚</option>
+                    <option value="运动健身">运动健身 🏋️</option>
+                    <option value="通勤路上">通勤路上 🚇</option>
+                    <option value="休闲放松">休闲放松 🛋️</option>
+                    <option value="聚会社交">聚会社交 🥂</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="visual-preview" id="iconPreviewArea"></div>
+
+        <div class="btn-group">
+            <button id="saveProfileBtn"><i class="fas fa-database"></i> 保存到数据库</button>
+            <button id="resetPreviewBtn" class="btn-secondary"><i class="fas fa-sync-alt"></i> 刷新预览</button>
+        </div>
+        <div id="saveMsg" style="margin-top:15px; font-size:0.85rem;"></div>
+    </div>
+
+    <!-- 统计面板 -->
+    <div id="statsPanel" class="card" style="display: none;">
+        <div class="stats-header">
+            <h1><i class="fas fa-chalkboard-user"></i> 用户画像数据库</h1>
+            <button id="refreshStatsBtn" class="btn-secondary"><i class="fas fa-sync"></i> 刷新数据</button>
+        </div>
+        <div class="sub">所有用户画像一览</div>
+        <div class="user-table-wrapper" id="userTableContainer">
+            <div class="empty-state"><i class="fas fa-database"></i> 加载中...</div>
+        </div>
+        <div style="margin-top: 20px; font-size: 0.75rem; text-align: right;">🎵 基于 Flask + SQLite 数据库</div>
+    </div>
+    <footer>🎧 音乐推荐系统 · 每位用户的画像均可导入数据库，本统计页实时读取所有记录</footer>
+</div>
+
+<script>
+    // API 基础路径（如果前后端分离开发，可修改为后端实际地址）
+    const API_BASE = '/api';
+
+    // 获取当前表单画像
+    function getCurrentProfile() {
+        return {
+            username: document.getElementById('username').value.trim() || "匿名乐迷",
+            age: document.getElementById('age').value,
+            gender: document.getElementById('gender').value,
+            favorite_singer: document.getElementById('singer').value,
+            music_rhythm: document.getElementById('rhythm').value,
+            region: document.getElementById('region').value,
+            time_slot: document.getElementById('timeSlot').value,
+            mood: document.getElementById('mood').value,
+            status: document.getElementById('status').value
+        };
+    }
+
+    // 生成预览图标
+    function updatePreview() {
+        const p = getCurrentProfile();
+        const singerMap = {
+            "Taylor Swift": "<i class='fab fa-itunes-note'></i> 🦋 Taylor",
+            "周杰伦": "<i class='fas fa-dragon'></i> 🎵 杰伦",
+            "BTS": "<i class='fas fa-star-of-life'></i> 💜 BTS",
+            "Adele": "<i class='fas fa-heartbeat'></i> 🎙️ Adele",
+            "Ed Sheeran": "<i class='fas fa-guitar'></i> 🎸 Ed",
+            "林俊杰": "<i class='fas fa-feather-alt'></i> 🎹 JJ",
+            "Billie Eilish": "<i class='fas fa-skull'></i> 🕸️ Billie"
+        };
+        const singerIcon = singerMap[p.favorite_singer] || `<i class="fas fa-microphone-alt"></i> ${p.favorite_singer.slice(0,8)}`;
+        
+        const rhythmMap = {
+            "轻快活泼": "🎵☀️ 轻快活泼",
+            "舒缓安静": "🍃🎻 舒缓安静",
+            "动感强劲": "🔥⚡ 动感强劲",
+            "电子氛围": "🌌🎛️ 电子氛围",
+            "古典优雅": "🏛️🎼 古典优雅"
+        };
+        const rhythmIcon = rhythmMap[p.music_rhythm] || "🎶 律动";
+        
+        const moodMap = {
+            "快乐兴奋": "😆✨ 快乐兴奋",
+            "平静放松": "😌🌸 平静放松",
+            "悲伤怀旧": "😢📻 悲伤怀旧",
+            "充满能量": "⚡💪 充满能量",
+            "浪漫甜蜜": "💖🍬 浪漫甜蜜"
+        };
+        const moodIcon = moodMap[p.mood] || "🎭 心情";
+        
+        const statusMap = {
+            "学习/工作": "📖💼 学习/工作",
+            "运动健身": "🏋️🎧 运动健身",
+            "通勤路上": "🚌🎶 通勤路上",
+            "休闲放松": "🛋️🍹 休闲放松",
+            "聚会社交": "🥳🎤 聚会社交"
+        };
+        const statusIcon = statusMap[p.status] || "🎧 状态";
+        
+        const timeIcon = p.time_slot.split('(')[0] + " " + (p.time_slot.includes("🌅") ? "🌅" : p.time_slot.includes("☕")?"☕":p.time_slot.includes("🌇")?"🌇":"🌙");
+        
+        document.getElementById('iconPreviewArea').innerHTML = `
+            <div class="preview-item"><i class="fas fa-user"></i> ${escapeHtml(p.username)}</div>
+            <div class="preview-item">${singerIcon}</div>
+            <div class="preview-item">🎵 风格: ${rhythmIcon}</div>
+            <div class="preview-item">😊 心情: ${moodIcon}</div>
+            <div class="preview-item">⏰ 时段: ${timeIcon}</div>
+            <div class="preview-item">🏃 状态: ${statusIcon}</div>
+            <div class="preview-item"><i class="fas fa-map-pin"></i> ${p.region}</div>
+        `;
+    }
+
+    // 保存画像到后端数据库
+    async function saveProfileToDB() {
+        const username = document.getElementById('username').value.trim();
+        if(!username) {
+            showMsg('请填写用户名', 'error');
+            return;
+        }
+        if (!confirm(`确定提交吗？`)) return;
+        const profile = getCurrentProfile();
+        profile.username = username;
+        try {
+            const resp = await fetch(`${API_BASE}/profiles`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(profile)
+            });
+            const result = await resp.json();
+            if(result.success) {
+                showMsg(result.message, 'success');
+                document.getElementById('username').value = '';
+                updatePreview();
+                // 如果统计面板可见，自动刷新
+                if(statsPanel.style.display === 'block') {
+                    await loadStats();
+                }
+            } else {
+                showMsg(result.message, 'error');
+            }
+        } catch(err) {
+            showMsg('网络错误，保存失败。请确保后端服务已启动', 'error');
+        }
+    }
+
+    function showMsg(msg, type) {
+        const div = document.getElementById('saveMsg');
+        div.innerHTML = `<span style="color:${type==='success'?'#2c7a4d':'#c7362b'}"><i class="fas ${type==='success'?'fa-check-circle':'fa-exclamation-circle'}"></i> ${msg}</span>`;
+        setTimeout(()=>{ if(div) div.innerHTML = ''; }, 2500);
+    }
+
+    // 加载统计表
+    async function loadStats() {
+        const container = document.getElementById('userTableContainer');
+        container.innerHTML = '<div class="empty-state"><i class="fas fa-spinner fa-pulse"></i> 加载数据中...</div>';
+        try {
+            const resp = await fetch(`${API_BASE}/profiles`);
+            const result = await resp.json();
+            if(result.success && result.data.length) {
+                renderTable(result.data);
+            } else {
+                container.innerHTML = `<div class="empty-state"><i class="fas fa-database"></i> 暂无用户数据，请先构建画像并导入数据库</div>`;
+            }
+        } catch(e) {
+            container.innerHTML = `<div class="empty-state"><i class="fas fa-plug"></i> 后端连接失败，请确保Flask服务运行在 http://127.0.0.1:5000</div>`;
+        }
+    }
+
+    async function deleteProfile(id) {
+        if(!confirm('确定删除该用户画像吗？')) return;
+        try {
+            const resp = await fetch(`${API_BASE}/profiles/${id}`, {method: 'DELETE'});
+            const result = await resp.json();
+            if(result.success) {
+                await loadStats();
+                showMsg('删除成功', 'success');
+            } else {
+                alert('删除失败');
+            }
+        } catch(e) { 
+            alert('删除出错'); 
+        }
+    }
+
+    function renderTable(users) {
+        let html = `<table><thead>
+            <tr>
+                <th>ID</th><th>用户名</th><th>年龄</th><th>性别</th><th>歌手</th><th>风格</th>
+                <th>地区</th><th>时间段</th><th>心情</th><th>状态</th><th>创建时间</th>
+            </tr>
+        </thead><tbody>`;
+        
+        users.forEach(u => {
+            html += `<tr>
+                <td>${u.id}</td>
+                <td><span class="badge-icon"><i class="fas fa-head-side-headphones"></i> ${escapeHtml(u.username)}</span></td>
+                <td>${u.age}</td>
+                <td>${u.gender}</td>
+                <td>${escapeHtml(u.favorite_singer)}</td>
+                <td>${u.music_rhythm}</td>
+                <td>${u.region}</td>
+                <td>${u.time_slot.split('(')[0]}</td>
+                <td>${u.mood}</td>
+                <td>${u.status}</td>
+                <td style="font-size:0.7rem">${u.created_at || ''}</td>
+                
+            </tr>`;
+        });
+        
+        html += `</tbody>
+        </table>
+        <div style="margin-top:16px;background:#fef3e8;border-radius:28px;padding:12px;text-align:center;">
+            <i class="fas fa-chart-line"></i> 共计 <strong>${users.length}</strong> 位音乐用户画像已入库
+        </div>`;
+        
+        document.getElementById('userTableContainer').innerHTML = html;
+    }
+
+    function escapeHtml(str) { 
+        if(!str) return ''; 
+        return str.replace(/[&<>]/g, function(m){
+            return {'&':'&amp;','<':'&lt;','>':'&gt;'}[m];
+        }); 
+    }
+
+    // 面板切换
+    const builderPanel = document.getElementById('builderPanel');
+    const statsPanel = document.getElementById('statsPanel');
+    const showBuilderBtn = document.getElementById('showBuilderBtn');
+    const showStatsBtn = document.getElementById('showStatsBtn');
+    
+    const showBuilder = () => { 
+        builderPanel.style.display = 'block'; 
+        statsPanel.style.display = 'none'; 
+        showBuilderBtn.classList.add('active-tab'); 
+        showStatsBtn.classList.remove('active-tab'); 
+        updatePreview(); 
+    };
+    
+    const showStats = async () => { 
+        builderPanel.style.display = 'none'; 
+        statsPanel.style.display = 'block'; 
+        showStatsBtn.classList.add('active-tab'); 
+        showBuilderBtn.classList.remove('active-tab'); 
+        await loadStats(); 
+    };
+    
+    showBuilderBtn.onclick = showBuilder;
+    showStatsBtn.onclick = showStats;
+    
+    // 绑定按钮事件
+    document.getElementById('saveProfileBtn').onclick = saveProfileToDB;
+    document.getElementById('resetPreviewBtn').onclick = updatePreview;
+    document.getElementById('refreshStatsBtn').onclick = loadStats;
+    
+    // 监听表单变化更新预览
+    const formIds = ['username', 'age', 'gender', 'singer', 'rhythm', 'region', 'timeSlot', 'mood', 'status'];
+    formIds.forEach(id => {
+        const el = document.getElementById(id);
+        if(el) {
+            el.addEventListener('input', updatePreview);
+            el.addEventListener('change', updatePreview);
+        }
+    });
+    
+    // 初始化预览
+    updatePreview();
+</script>
+</body>
+</html>
